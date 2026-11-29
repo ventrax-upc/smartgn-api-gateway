@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import jwt from 'jsonwebtoken';
+import { createClient } from 'redis';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import { CONTRACTS } from '../src/routes/contracts.js';
@@ -14,7 +15,7 @@ const token = (claims = {}, options = {}) => jwt.sign({
   sub: account, accountId: account, sessionVersion: 0, role: 'SUPERADMIN', ...claims,
 }, secret, { issuer: 'smartgn-iam-service', audience: 'smartgn-api', expiresIn: '2m', ...options });
 
-async function setup(t, environment = {}) {
+async function setup(t, environment = {}, redis) {
   const seen = [];
   const backend = http.createServer((req, res) => {
     const chunks = [];
@@ -41,15 +42,58 @@ async function setup(t, environment = {}) {
     IAM_URL: url, INSTALLATION_URL: url, SUPPORT_URL: url, PAYMENTS_URL: url,
     ALERTING_URL: url, MONITORING_URL: url, INTERNAL_SERVICE_TOKEN: 'test-internal-token',
     CORS_ORIGINS: 'http://localhost:4200', ...environment });
-  const gateway = http.createServer(createApp(config));
+  const gateway = http.createServer(createApp(config, redis));
   await new Promise((resolve) => gateway.listen(0, '127.0.0.1', resolve));
   t.after(() => { for (const server of [backend, gateway]) { server.closeAllConnections(); server.close(); } });
   return { url: `http://127.0.0.1:${gateway.address().port}`, seen };
 }
 
+test('production requires a Redis rate limit endpoint', () => {
+  assert.throws(() => loadConfig({ JWT_SECRET: secret, NODE_ENV: 'production' }), /RATE_LIMIT_REDIS_URL/);
+  assert.throws(
+    () => loadConfig({ JWT_SECRET: secret, RATE_LIMIT_REDIS_URL: 'rediss://user:example-secret@[' }),
+    { message: 'RATE_LIMIT_REDIS_URL must be a Redis endpoint' },
+  );
+});
+
+test('two Gateway replicas share credential and general limits in Redis', {
+  skip: !process.env.GATEWAY_TEST_REDIS_URL,
+}, async (t) => {
+  const endpoint = process.env.GATEWAY_TEST_REDIS_URL;
+  const replicas = await Promise.all(Array.from({ length: 2 }, async () => {
+    const redis = createClient({ url: endpoint, disableOfflineQueue: true });
+    redis.on('error', () => {});
+    await redis.connect();
+    t.after(() => redis.destroy());
+    return setup(t, {
+      RATE_LIMIT_REDIS_URL: endpoint, RATE_LIMIT_MAX: '4',
+      RATE_LIMIT_SIGN_IN_MAX: '1', TRUST_PROXY_HOPS: '1',
+    }, redis);
+  }));
+  const request = async (replica, path, method = 'GET', client = '192.0.2.10') => {
+    const response = await fetch(replica.url + path, {
+      method,
+      headers: { 'x-forwarded-for': `198.51.100.1, ${client}` },
+    });
+    await response.arrayBuffer();
+    return response.status;
+  };
+  const [first, second] = replicas;
+  const signin = '/api/v1/auth/sign-in';
+  assert.equal(await request(first, signin, 'POST'), 201);
+  assert.equal(await request(second, signin, 'POST'), 429);
+  assert.equal(await request(second, signin, 'POST', '192.0.2.11'), 201);
+  assert.equal(await request(first, '/v3/api-docs'), 200);
+  assert.equal(await request(second, '/v3/api-docs'), 200);
+  assert.equal(await request(first, '/v3/api-docs'), 429);
+  assert.equal(await request(second, '/health'), 200);
+  assert.equal(await request(second, '/ready'), 200);
+});
+
 test('every public service operation has an exact route and reaches the owning proxy', async (t) => {
   const { url, seen } = await setup(t);
-  assert.equal(CONTRACTS.length, 117);
+  assert.equal(new Set(CONTRACTS.map(({ method, path }) => `${method} ${path}`)).size, CONTRACTS.length);
+  assert.equal(CONTRACTS.length, 119);
   assert.ok(CONTRACTS.filter((contract) => ['alerting', 'monitoring'].includes(contract.service))
     .every((contract) => !contract.public));
   for (const contract of CONTRACTS) {

@@ -1,0 +1,179 @@
+# Merge after compose.integration.yml with Compose v2.24.4+.
+# Start only the private services listed in docs/deployment-config.md.
+x-private-config: &private-config
+  SMARTGN_CONFIG_PROFILE: "${SMARTGN_CONFIG_PROFILE:-production}"
+  SPRING_CLOUD_CONFIG_PROFILE: "${SMARTGN_CONFIG_PROFILE:-production}"
+x-restart: &restart
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: 20m
+      max-file: "5"
+services:
+  config:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY:?Set the ECR registry}/smartgn-config:${SMARTGN_IMAGE_TAG:?Set the release tag}"
+    ports: !reset []
+  admin:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-admin:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+  message-broker:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-message-broker:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      MQTT_BROKER_HOST: "${SMARTGN_MQTT_HOSTNAME:?Set the MQTT certificate DNS name}"
+      MQTT_BROKER_PORT: "8883"
+      MQTT_BROKER_TLS: "true"
+  iam:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-iam:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      BOOTSTRAP_SUPERADMIN_EMAIL: "${BOOTSTRAP_SUPERADMIN_EMAIL:?Set the operator address}"
+      IAM_EMAIL_MODE: resend
+      NOTIFICATION_DELIVERY_URL: ""
+      IDENTITY_EVENT_SINK_URL: ""
+  installation:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-installation:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      CHECKOUT_EMAIL_MODE: resend
+      CHECKOUT_EMAIL_FIXTURE_URL: ""
+  support:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-support:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      MQTT_URL: "ssl://${SMARTGN_MQTT_HOSTNAME}:8883"
+  payments:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-payments:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      SPRING_PROFILES_ACTIVE: sandbox
+      LOCAL_BROWSER_CHECKOUT_ENABLED: "false"
+      NIUBIZ_SANDBOX_ENABLED: "true"
+      NIUBIZ_SANDBOX_MERCHANT: "${NIUBIZ_SANDBOX_MERCHANT:?Set the sandbox merchant}"
+      NIUBIZ_SANDBOX_USER: "${NIUBIZ_SANDBOX_USER:?Set the sandbox user}"
+      NIUBIZ_SANDBOX_PASSWORD: "${NIUBIZ_SANDBOX_PASSWORD:?Set the sandbox password}"
+      SUNAT_MODE: disabled
+      MQTT_URL: "ssl://${SMARTGN_MQTT_HOSTNAME}:8883"
+    volumes: !reset []
+  alerting:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-alerting:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      NOTIFICATIONS_MODE: live
+      TWILIO_ACCOUNT_SID: "${TWILIO_ACCOUNT_SID:-}"
+      TWILIO_AUTH_TOKEN: "${TWILIO_AUTH_TOKEN:-}"
+      TWILIO_FROM: "${TWILIO_FROM:-}"
+      INFOBIP_BASE_URL: "${INFOBIP_BASE_URL:-https://api.infobip.com}"
+      INFOBIP_API_KEY: "${INFOBIP_API_KEY:-}"
+      INFOBIP_WHATSAPP_FROM: "${INFOBIP_WHATSAPP_FROM:-}"
+      INFOBIP_WHATSAPP_TEMPLATE_NAME: "${INFOBIP_WHATSAPP_TEMPLATE_NAME:-}"
+      INFOBIP_WHATSAPP_TEMPLATE_LANGUAGE: "${INFOBIP_WHATSAPP_TEMPLATE_LANGUAGE:-es}"
+  telemetry:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-telemetry:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      MQTT_URL: "ssl://${SMARTGN_MQTT_HOSTNAME:?Set the MQTT certificate DNS name}:8883"
+  monitoring:
+    <<: *restart
+    build: !reset null
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-monitoring:${SMARTGN_IMAGE_TAG}"
+    ports: !reset []
+    environment:
+      <<: *private-config
+      ASPNETCORE_ENVIRONMENT: Production
+      TELEMETRY_GRPC_URL: "https://${SMARTGN_CORE_HOSTNAME:?Set the private DNS name}:9443"
+      PAYMENTS_GRPC_URL: "https://${SMARTGN_CORE_HOSTNAME}:9444"
+  postgres:
+    <<: *restart
+  telemetry-postgres:
+    <<: *restart
+  redis:
+    <<: *restart
+  influxdb:
+    <<: *restart
+  emqx:
+    <<: *restart
+    ports: ["${SMARTGN_CORE_BIND}:8883:8883"]
+    networks:
+      default:
+        aliases: ["${SMARTGN_MQTT_HOSTNAME}"]
+    environment:
+      SMARTGN_MQTT_HOSTNAME: "${SMARTGN_MQTT_HOSTNAME}"
+      EMQX_LISTENERS__TCP__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__WS__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__WSS__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__SSL__DEFAULT__BIND: '"0.0.0.0:8883"'
+      EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE: '"/run/smartgn-mqtt/fullchain.pem"'
+      EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__KEYFILE: '"/run/smartgn-mqtt/privkey.pem"'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS http://127.0.0.1:18083/status >/dev/null &&
+          timeout 5 openssl s_client -brief -connect 127.0.0.1:8883
+          -servername "$${SMARTGN_MQTT_HOSTNAME}"
+          -verify_hostname "$${SMARTGN_MQTT_HOSTNAME}" -verify_return_error
+          -partial_chain -CAfile /run/smartgn-mqtt/fullchain.pem </dev/null >/dev/null 2>&1
+    volumes:
+      - ./deploy/aws/runtime/mqtt:/run/smartgn-mqtt:ro
+  private-proxy:
+    <<: *restart
+    image: nginx:stable-alpine-slim
+    ports:
+      - "${SMARTGN_CORE_BIND:?Set the core host private IPv4 address}:8080:8080"
+      - "${SMARTGN_CORE_BIND}:8081:8081"
+      - "${SMARTGN_CORE_BIND}:8082:8082"
+      - "${SMARTGN_CORE_BIND}:8083:8083"
+      - "${SMARTGN_CORE_BIND}:8084:8084"
+      - "${SMARTGN_CORE_BIND}:8086:8086"
+      - "${SMARTGN_CORE_BIND}:8088:8088"
+      - "${SMARTGN_CORE_BIND}:8089:8089"
+    networks:
+      default:
+        aliases: ["${SMARTGN_CORE_HOSTNAME}"]
+    volumes:
+      - ./deploy/aws/nginx-private.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/aws/runtime/core:/run/smartgn-core:ro
+    depends_on:
+      config: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "https://${SMARTGN_CORE_HOSTNAME}:8088/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  delivery:
+    profiles: [local-fixture]
+  api-gateway:
+    profiles: [local-fixture]
+    ports: !reset []
+  frontend:
+    profiles: [local-fixture]
+    ports: !reset []

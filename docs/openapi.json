@@ -11721,7 +11721,7 @@
           "Monitoring & Analytics / Analytics"
         ],
         "summary": "Generate consolidated consumption report (Pro)",
-        "description": "Requires USE_REPORTS on every meter and an active Pro subscription confirmed by Billing over gRPC. The report is stored in PostgreSQL and cached in Redis (header X-Cache).",
+        "description": "Requires USE_REPORTS on every meter and an active Pro subscription confirmed by Payments over gRPC. The report is stored in PostgreSQL and cached in Redis (header X-Cache).",
         "parameters": [
           {
             "name": "meterIds",
@@ -11798,7 +11798,7 @@
             }
           },
           "503": {
-            "description": "IAM, Billing or Telemetry temporarily unavailable"
+            "description": "IAM, Payments or Telemetry temporarily unavailable"
           },
           "504": {
             "description": "Upstream deadline exceeded.",

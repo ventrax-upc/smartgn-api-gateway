@@ -66,11 +66,14 @@ docker compose --env-file .local/integrated.env -f compose.integration.yml ps
 docker compose --env-file .local/integrated.env -f compose.integration.yml down
 ```
 
-The commands above preserve volumes. `./scripts/reset-integrated.ps1` removes
-the current integrated project volumes and seed checkpoints and restarts on
-empty stores. `./scripts/retire-legacy-local.ps1` archives and checks volumes
-from named legacy SmartGN projects before removing their resources. Its archives
-and hashes are under `.local/retired-*`. Keep these files private.
+The commands above preserve volumes. To verify startup on empty stores, run
+`./scripts/verify-clean.ps1 -VerifyRecovery` after building the application
+images. The verifier starts a separate Compose project with isolated volumes,
+synthetic providers and no published ports. It saves its logs under
+`.local/smartgn-acceptance-*` and stops the project while retaining its volumes.
+
+`./scripts/reset-integrated.ps1` removes the current integrated project volumes
+and seed checkpoints and restarts on empty stores.
 
 ## Integration contracts
 
@@ -90,5 +93,10 @@ provider settings belong in the deployment environment.
 ## Telemetry recovery smoke
 
 Run `./scripts/smoke-telemetry-recovery.ps1` on a local integration stack with the Payments simulator and the fixture notification provider. It creates a uniquely identified checkout, account and test meter, persists 360 simulator readings in SQLite under `.local`, interrupts InfluxDB and Alerting, restarts Telemetry and checks recovery. The sample timestamps model one hour of offline collection. The simulator performs the MQTT publisher part of the recovery test. The command temporarily stops those local services and restores them on exit.
+
+The recovery check also exercises the generated meter's topic permissions and
+credential lifecycle. It verifies that EMQX rejects incorrect credentials and
+an unrelated topic, accepts a rotated credential and disconnects the meter
+within 30 seconds of revocation.
 
 Telemetry stores its processing ledger in the dedicated `telemetry-postgres-data` volume. The standard startup script creates credentials for that database and keeps existing integrated volumes. Use `TELEMETRY_MQTT_CLIENT_ID` and `TELEMETRY_MQTT_TOPIC` to configure the integrated subscriber.
