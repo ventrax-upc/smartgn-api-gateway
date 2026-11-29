@@ -1,7 +1,13 @@
-param([string]$SessionBase = "http://api-gateway:8000")
+param(
+    [string]$SessionBase = "http://api-gateway:8000",
+    [string]$ComposeProject,
+    [string]$ComposeOverride
+)
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $compose = @('compose', '--env-file', '.local/integrated.env', '-f', 'compose.integration.yml')
+if ($ComposeProject) { $compose += @('-p', $ComposeProject) }
+if ($ComposeOverride) { $compose += @('-f', $ComposeOverride) }
 $batch = [Guid]::NewGuid().ToString('N')
 function Invoke-Compose {
     & docker @compose @args
@@ -56,6 +62,7 @@ from(bucket: "telemetry") |> range(start: -3h)
     $count = (($points | Where-Object { $_ -like ',,*' } | Select-Object -Last 1) -split ',')[-1]
     if ([int]$count -ne 360) { throw "Expected 360 Influx points, observed $count" }
     Write-Output 'PASS 360 Influx points and 360 unique Alerting receipts'
+    Invoke-Compose run --rm --no-deps verify python tools/integrated/telemetry_recovery.py verify-access $batch
 } finally {
     try {
         if ($faultStarted) {

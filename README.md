@@ -35,7 +35,8 @@ workspace/
 └── smartgn-landing/
 ```
 
-Use the coordinated `develop` revisions for the handoff. From
+Use the coordinated `main` revisions. Clone each repository into its
+directory above with `git clone --branch main <repository-url>`. From
 `workspace`, run the following in PowerShell 7. The first script creates
 the local credentials, builds the twelve application images and starts
 the integrated stack.
@@ -56,15 +57,8 @@ Open the [SPA](http://localhost:4200/), the
 [SmartGN Admin](http://localhost:8089/). See the
 [integrated guide](docs/integrated-local.md) for demo account and Admin
 credentials. The integrated default uses the email fixture and payment
-simulator. Enable [Niubiz Sandbox](https://github.com/ventrax-upc/smartgn-landing/blob/develop/readme.md#try-niubiz-sandbox)
+simulator. Enable [Niubiz Sandbox](https://github.com/ventrax-upc/smartgn-landing/blob/main/README.md#try-niubiz-sandbox)
 only when explicitly testing the external sandbox.
-
-Record the exact revisions used when sharing a reproducible handoff:
-
-```powershell
-@((Get-ChildItem ./SmartGN -Directory).FullName) + @('./smartgn-frontend', './smartgn-landing') |
-  ForEach-Object { "$(Split-Path $_ -Leaf) $(git -C $_ rev-parse HEAD)" }
-```
 
 | Endpoint | Local URL |
 | --- | --- |
@@ -78,84 +72,18 @@ Standalone settings use the variables in `.env.example`. Copy it to an ignored `
 
 ## Deploy the backend and SPA on AWS
 
-The deployment below runs the 11 backend services and the SPA on one EC2
-Docker Compose host. It supports a public acceptance environment with Niubiz
-Sandbox and optional Resend delivery. GitHub Pages hosts the Landing separately.
-See [deployment configuration](docs/deployment-config.md) for secret groups,
-provider modes, and the release and rollback checklist.
-
-1. On a release machine, use the sibling checkouts from the local guide. Build
-   the 11 backend images and the SPA for the EC2 architecture. Tag and push the
-   images as `<namespace>/smartgn:<release>-<service>`. The [release commands](docs/deployment-config.md#publish-the-release-images)
-   use the exact Compose service names.
-2. On EC2, keep the checkout layout, install Docker with Compose 2.24.4+
-   and PowerShell 7, and sign in to Docker Hub if the images are private.
-   Prepare the persistent deployment inputs from the Gateway directory.
-
-   ```bash
-   umask 077
-   pwsh -File scripts/start-integrated.ps1 -PrepareOnly
-   chmod 600 .local/integrated.env .local/bootstrap-api-keys .local/tax.p12
-   ```
-
-3. Set these values in the Gateway's `.local/integrated.env` on EC2. Use the
-   instance private IPv4 address for both bindings and replace the example
-   domains with your DNS names.
-
-   | Variable | Example or purpose |
-   | --- | --- |
-   | `SMARTGN_DOCKERHUB_NAMESPACE`, `SMARTGN_IMAGE_TAG` | Docker Hub namespace and release tag for all 12 images. |
-   | `SMARTGN_GATEWAY_BIND`, `SMARTGN_FRONTEND_BIND` | EC2 private address accessible from the ALB, e.g. `10.0.1.25`. |
-   | `SMARTGN_FRONTEND_PORT` | `4200` by default. Match the SPA target group port. |
-   | `SMARTGN_PUBLIC_ORIGIN` | `https://app.smartgn.example`. Sets IAM's activation and reset URLs. |
-   | `CORS_ORIGINS` | `https://ventrax-upc.github.io,https://app.smartgn.example`. Use origins without paths and include the actual Pages custom domain if configured. |
-   | `CHECKOUT_EMAIL_MODE`, `IAM_EMAIL_MODE` | Set both to `resend` for delivery to external inboxes. |
-   | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Server-side key and verified sender. Required in Resend mode. |
-   | `NIUBIZ_SANDBOX_ENABLED`, `NIUBIZ_SANDBOX_MERCHANT`, `NIUBIZ_SANDBOX_USER`, `NIUBIZ_SANDBOX_PASSWORD` | Set the flag to `true` and supply Sandbox credentials for card checkout. |
-   | `RATE_LIMIT_MAX` | General Gateway rate limit. Gateway currently counts requests by its immediate network peer behind a proxy. Validate shared limits under expected traffic and enforce per-client protection at ingress. |
-
-4. Run the following commands from the Gateway checkout.
-
-   ```bash
-   spa=../../smartgn-frontend
-   compose=(docker compose -p smartgn-aws --env-file .local/integrated.env \
-     -f compose.integration.yml -f "$spa/compose.frontend.yml" -f "$spa/compose.registry.yml")
-   "${compose[@]}" config --quiet
-   "${compose[@]}" pull
-   "${compose[@]}" up -d --no-build --wait --wait-timeout 300
-   "${compose[@]}" ps
-   ```
-
-5. Configure an HTTPS Application Load Balancer and certificate for the API
-   and SPA hostnames. Route the API hostname to EC2 port `8000` with
-   `/health` as the target health check. Route the SPA hostname to port
-   `4200` with `/healthz`. Point both DNS records to the ALB. On EC2, allow
-   the two target ports only from the ALB security group. Keep databases,
-   EMQX, internal services, Config and Admin off the public listeners.
-   See the [AWS target security group instructions](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-register-targets.html).
-6. Check `https://<api-host>/ready`, `https://<spa-host>/healthz` and the
-   SPA route `/activate-password`. Set `SMARTGN_GATEWAY_URL` to the API HTTPS
-   origin in [the Landing repository](https://github.com/ventrax-upc/smartgn-landing/blob/develop/readme.md#publish-with-github-pages)
-   and republish. Verify the published form and SPA with the release checklist.
-
-To check the Landing's CORS configuration before publishing, replace the
-example API and Landing origins in this request.
-
-```bash
-curl -i -X OPTIONS 'https://api.smartgn.example/api/v1/installations/email-verifications' \
-  -H 'Origin: https://ventrax-upc.github.io' \
-  -H 'Access-Control-Request-Method: POST' \
-  -H 'Access-Control-Request-Headers: content-type'
-```
-
-Expect HTTP 204 and an `Access-Control-Allow-Origin` value matching the
-Landing origin.
+Use the [AWS deployment guide](docs/deployment-config.md) to prepare the
+private services, publish the 12 application images, and configure the
+ALB, Nginx SPA, Gateway replicas, shared rate limiter and MQTT ingress.
+The guide includes the infrastructure inputs, rollout and rollback steps,
+and the provider checks required before exposing the environment.
 
 ## Verification
 
 ```powershell
 ./scripts/test.ps1
 ./scripts/smoke-integrated.ps1
+./scripts/verify-clean.ps1 -VerifyRecovery
 ```
 
 The integrated smoke verifies REST contracts, Admin registrations and seeded workflows.

@@ -4,7 +4,7 @@
   "records": [
     {
       "alias": "demo-gateway-spa",
-      "origin": "http://localhost:5173"
+      "origin": "http://localhost:4200"
     }
   ]
 }

@@ -1,0 +1,15 @@
+# Add after compose.core.yml only for an enrolled fiscal deployment.
+services:
+  payments:
+    environment:
+      SUNAT_MODE: production
+      SUNAT_ENDPOINT: "${SUNAT_ENDPOINT:?Set the enrolled production endpoint}"
+      SUNAT_USER: "${SUNAT_USER:?Set the SOL user}"
+      SUNAT_PASSWORD: "${SUNAT_PASSWORD:?Set the SOL password}"
+      FISCAL_RUC: "${FISCAL_RUC:?Set the issuer RUC}"
+      FISCAL_NAME: "${FISCAL_NAME:?Set the issuer legal name}"
+      FISCAL_ADDRESS: "${FISCAL_ADDRESS:?Set the issuer fiscal address}"
+      TAX_KEYSTORE_PATH: /run/secrets/sunat.p12
+      TAX_KEY_PASSWORD: "${TAX_KEY_PASSWORD:?Set the issuer keystore password}"
+    volumes:
+      - ./deploy/aws/runtime/sunat.p12:/run/secrets/sunat.p12:ro

@@ -6,6 +6,7 @@ services:
     env_file: .env
     environment:
       API_PORT: 8000
+      RATE_LIMIT_REDIS_URL: redis://redis:6379
       IAM_URL: http://host.docker.internal:8080
       INSTALLATION_URL: http://host.docker.internal:8081
       SUPPORT_URL: http://host.docker.internal:8082
@@ -23,3 +24,13 @@ services:
       ADMIN_HEALTH_URL: http://host.docker.internal:8000/health
     extra_hosts: ["host.docker.internal:host-gateway"]
     init: true
+    depends_on:
+      redis:
+        condition: service_healthy
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10

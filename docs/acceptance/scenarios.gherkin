@@ -1,4 +1,3 @@
-# Source: Ventrax AV4 report. Acceptance specification; execution is verified separately.
 Feature: API routing and perimeter security
 
   Scenario: Route an authorized request to a backend service

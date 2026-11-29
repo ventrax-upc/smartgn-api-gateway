@@ -11,9 +11,10 @@ import { createProxies } from './routes/proxies.js';
 import { findContract } from './routes/contracts.js';
 import { readiness } from './routes/readiness.js';
 
-export function createApp(config) {
+export function createApp(config, redis) {
   const app = express();
   app.disable('x-powered-by');
+  if (config.trustProxyHops) app.set('trust proxy', config.trustProxyHops);
   app.use(correlationId);
   app.use((req, res, next) => {
     // Reject ambiguous encoded paths before routing. Never normalize them into another service.
@@ -38,10 +39,10 @@ export function createApp(config) {
     exposedHeaders: ['X-Correlation-Id', 'X-Total-Count', 'Content-Disposition', 'Location', 'Retry-After'],
     maxAge: 600,
   }));
-  const { general, signIn, checkoutEmail, recoveryEmail } = createRateLimiters(config);
+  const { general, signIn, checkoutEmail, recoveryEmail } = createRateLimiters(config, redis);
   app.use(general);
   app.get('/health', (_req, res) => res.json({ status: 'UP', service: 'api-gateway' }));
-  app.get('/ready', (req, res) => readiness(config, req, res));
+  app.get('/ready', (req, res) => readiness(config, req, res, redis));
   const api = JSON.parse(readFileSync(new URL('../docs/openapi.json', import.meta.url)));
   app.get('/v3/api-docs', (_req, res) => res.json(api));
   app.get('/swagger-ui.html', (_req, res) => res.redirect('/swagger-ui/index.html'));

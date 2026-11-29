@@ -1,0 +1,33 @@
+vpc_id             = "vpc-0123456789abcdef0"
+public_subnet_ids  = ["subnet-00000000000000001", "subnet-00000000000000002"]
+private_subnet_ids = ["subnet-00000000000000003", "subnet-00000000000000004"]
+hosted_zone_id     = "Z00000000000000000000"
+
+api_hostname        = "api.smartgn.example"
+spa_hostname        = "app.smartgn.example"
+mqtt_hostname       = "mqtt.smartgn.example"
+landing_origin      = "https://landing.smartgn.example"
+web_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/11111111-2222-3333-4444-555555555555"
+alarm_topic_arn     = "arn:aws:sns:us-east-1:123456789012:smartgn-alarms"
+
+gateway_image          = "123456789012.dkr.ecr.us-east-1.amazonaws.com/smartgn-api-gateway@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+spa_image              = "123456789012.dkr.ecr.us-east-1.amazonaws.com/smartgn-frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+gateway_secret_arn     = "arn:aws:secretsmanager:us-east-1:123456789012:secret:smartgn-gateway-AbCdEf"
+gateway_admin_username = "smartgn-local"
+edge_tls_image         = "123456789012.dkr.ecr.us-east-1.amazonaws.com/smartgn-edge-tls@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+edge_tls_secret_arn    = "arn:aws:secretsmanager:us-east-1:123456789012:secret:smartgn-edge-tls-AbCdEf"
+
+gateway_dependencies = {
+  IAM_URL            = { url = "https://core.smartgn.example:8080", port = 8080, security_group_id = "sg-0123456789abcdef0" }
+  INSTALLATION_URL   = { url = "https://core.smartgn.example:8081", port = 8081, security_group_id = "sg-0123456789abcdef0" }
+  SUPPORT_URL        = { url = "https://core.smartgn.example:8082", port = 8082, security_group_id = "sg-0123456789abcdef0" }
+  PAYMENTS_URL       = { url = "https://core.smartgn.example:8083", port = 8083, security_group_id = "sg-0123456789abcdef0" }
+  MONITORING_URL     = { url = "https://core.smartgn.example:8084", port = 8084, security_group_id = "sg-0123456789abcdef0" }
+  ALERTING_URL       = { url = "https://core.smartgn.example:8086", port = 8086, security_group_id = "sg-0123456789abcdef0" }
+  SMARTGN_CONFIG_URL = { url = "https://core.smartgn.example:8088", port = 8088, security_group_id = "sg-0123456789abcdef0" }
+  SMARTGN_ADMIN_URL  = { url = "https://core.smartgn.example:8089", port = 8089, security_group_id = "sg-0123456789abcdef0" }
+}
+
+mqtt_client_cidrs        = ["203.0.113.0/24"]
+broker_target_ip         = "10.0.11.25"
+broker_security_group_id = "sg-0123456789abcdef0"
