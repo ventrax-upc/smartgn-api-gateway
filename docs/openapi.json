@@ -3450,7 +3450,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/installation_Installation"
+                    "$ref": "#/components/schemas/installation_InstallationQueueItem"
                   }
                 }
               }
@@ -3586,6 +3586,102 @@
           }
         },
         "security": [],
+        "x-upstream-service": "installation"
+      }
+    },
+    "/api/v1/installations/{id}/corrective-review": {
+      "post": {
+        "tags": [
+          "Installation & Device Management / Installation requests"
+        ],
+        "summary": "Coordinate a corrective installation review",
+        "description": "Requires SUPERADMIN, current version and a reason for started or completed work. Reserves a different accredited installer and preserves earlier intervention history.",
+        "operationId": "installation_correctiveReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/installation_CorrectiveReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/installation_Installation"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, revoked or invalid IAM session."
+          },
+          "403": {
+            "description": "The current account does not have the required role, ownership or meter/function permission."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "x-upstream-service": "installation"
       }
     },
@@ -3864,6 +3960,229 @@
             "bearerAuth": []
           }
         ],
+        "x-upstream-service": "installation"
+      }
+    },
+    "/api/v1/installations/verified": {
+      "post": {
+        "tags": [
+          "Installation & Device Management / Installation requests"
+        ],
+        "summary": "Create a verified installation request",
+        "description": "Creates one provisional request for the verified email. Replaying the proof returns the same request.",
+        "operationId": "installation_createVerified",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/installation_VerifiedCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/installation_CreatedRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Required request fields are missing or invalid."
+          },
+          "403": {
+            "description": "A valid email verification is required."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-upstream-service": "installation"
+      }
+    },
+    "/api/v1/installations/email-verifications": {
+      "post": {
+        "tags": [
+          "Installation & Device Management / Installation requests"
+        ],
+        "summary": "Send a checkout verification code",
+        "description": "Delivers a six-digit code and returns only a challenge identifier.",
+        "operationId": "installation_send",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/installation_Send"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Request accepted; asynchronous work or delivery may still be pending.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/installation_Challenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Required request fields are missing or invalid."
+          },
+          "429": {
+            "description": "Verification code request limit exceeded."
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Email delivery unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-upstream-service": "installation"
+      }
+    },
+    "/api/v1/installations/email-verifications/confirm": {
+      "post": {
+        "tags": [
+          "Installation & Device Management / Installation requests"
+        ],
+        "summary": "Verify a checkout email",
+        "description": "Validates the code and returns a short-lived proof bound to the verified email.",
+        "operationId": "installation_confirm_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/installation_Confirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/installation_Proof"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Required request fields are missing or invalid."
+          },
+          "422": {
+            "description": "Invalid or expired verification code."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
         "x-upstream-service": "installation"
       }
     },
@@ -5414,325 +5733,6 @@
         "x-upstream-service": "installation"
       }
     },
-    "/api/v1/installations/verified": {
-      "post": {
-        "tags": [
-          "Installation & Device Management / Installation requests"
-        ],
-        "summary": "Create a verified installation request",
-        "description": "Creates one provisional request for the verified email. Replaying the proof returns the same request.",
-        "operationId": "installation_createVerified",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/installation_VerifiedCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Resource created.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/installation_CreatedRequest"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Required request fields are missing or invalid."
-          },
-          "403": {
-            "description": "A valid email verification is required."
-          },
-          "429": {
-            "description": "Gateway request limit exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Upstream connection failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Upstream unavailable.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "504": {
-            "description": "Upstream deadline exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [],
-        "x-upstream-service": "installation"
-      }
-    },
-    "/api/v1/installations/email-verifications": {
-      "post": {
-        "tags": [
-          "Installation & Device Management / Installation requests"
-        ],
-        "summary": "Send a checkout verification code",
-        "description": "Delivers a six-digit code and returns only a challenge identifier.",
-        "operationId": "installation_send",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/installation_Send"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Request accepted; asynchronous work or delivery may still be pending.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/installation_Challenge"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Required request fields are missing or invalid."
-          },
-          "429": {
-            "description": "Verification code request limit exceeded."
-          },
-          "502": {
-            "description": "Upstream connection failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Email delivery unavailable."
-          },
-          "504": {
-            "description": "Upstream deadline exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [],
-        "x-upstream-service": "installation"
-      }
-    },
-    "/api/v1/installations/email-verifications/confirm": {
-      "post": {
-        "tags": [
-          "Installation & Device Management / Installation requests"
-        ],
-        "summary": "Verify a checkout email",
-        "description": "Validates the code and returns a short-lived proof bound to the verified email.",
-        "operationId": "installation_confirm_1",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/installation_Confirm"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Operation completed successfully.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/installation_Proof"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Required request fields are missing or invalid."
-          },
-          "422": {
-            "description": "Invalid or expired verification code."
-          },
-          "429": {
-            "description": "Gateway request limit exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Upstream connection failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Upstream unavailable.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "504": {
-            "description": "Upstream deadline exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [],
-        "x-upstream-service": "installation"
-      }
-    },
-    "/api/v1/installations/{id}/corrective-review": {
-      "post": {
-        "tags": [
-          "Installation & Device Management / Installation requests"
-        ],
-        "summary": "Coordinate a corrective installation review",
-        "description": "Requires SUPERADMIN, current version and a reason for started or completed work. Reserves a different accredited installer and preserves earlier intervention history.",
-        "operationId": "installation_correctiveReview",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/installation_CorrectiveReviewRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Operation completed successfully.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/installation_Installation"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, expired, revoked or invalid IAM session."
-          },
-          "403": {
-            "description": "The current account does not have the required role, ownership or meter/function permission."
-          },
-          "429": {
-            "description": "Gateway request limit exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Upstream connection failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Upstream unavailable.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "504": {
-            "description": "Upstream deadline exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-upstream-service": "installation"
-      }
-    },
     "/api/v1/support/technicians/{technicianId}": {
       "get": {
         "tags": [
@@ -6306,6 +6306,16 @@
             }
           },
           {
+            "name": "recentActivity",
+            "in": "query",
+            "description": "Sort the administrator queue by last activity instead of priority.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "Zero-based page index. Default: 0.",
@@ -6637,6 +6647,112 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/support_RequestVisitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/support_TechnicalVisit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, revoked or invalid IAM session."
+          },
+          "403": {
+            "description": "The current account does not have the required role, ownership or meter/function permission."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "support"
+      }
+    },
+    "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review": {
+      "post": {
+        "tags": [
+          "Support & Maintenance / Technical visits"
+        ],
+        "summary": "Coordinate a corrective visit",
+        "description": "Requires SUPERADMIN, a completed visit on a resolved ticket, an intervention reason and a future availability interval. Preserves earlier assignments, diagnoses and costs. Assigns a different accredited technician when available.",
+        "operationId": "support_requestCorrectiveVisit",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "previousVisitId",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/support_CorrectiveVisitRequest"
               }
             }
           },
@@ -8072,112 +8188,6 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, expired, revoked or invalid IAM session."
-          },
-          "403": {
-            "description": "The current account does not have the required role, ownership or meter/function permission."
-          },
-          "429": {
-            "description": "Gateway request limit exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Upstream connection failed.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Upstream unavailable.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          },
-          "504": {
-            "description": "Upstream deadline exceeded.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayProblem"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-upstream-service": "support"
-      }
-    },
-    "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review": {
-      "post": {
-        "tags": [
-          "Support & Maintenance / Technical visits"
-        ],
-        "summary": "Coordinate a corrective visit",
-        "description": "Requires SUPERADMIN, a completed visit on a resolved ticket, an intervention reason and a future availability interval. Preserves earlier assignments, diagnoses and costs. Assigns a different accredited technician when available.",
-        "operationId": "support_requestCorrectiveVisit",
-        "parameters": [
-          {
-            "name": "ticketId",
-            "in": "path",
-            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "previousVisitId",
-            "in": "path",
-            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/support_CorrectiveVisitRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Resource created.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/support_TechnicalVisit"
                 }
               }
             }
@@ -11536,7 +11546,7 @@
           "Monitoring & Analytics / Analytics"
         ],
         "summary": "Latest reading of an authorized meter",
-        "description": "Returns the most recent reading (volume, pressure, gas presence, valve state) and its freshness. Requires VIEW_CONSUMPTION on the meter. Not cached.",
+        "description": "Returns the most recent reading (volume, pressure, flow in m³/h, gas presence, valve state) and its freshness. Requires VIEW_CONSUMPTION on the meter. Not cached.",
         "parameters": [
           {
             "name": "meterId",
@@ -11568,6 +11578,102 @@
           },
           "403": {
             "description": "No current grant on the meter"
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IAM or Telemetry temporarily unavailable"
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "operationId": "monitoring_undefined",
+        "x-upstream-service": "monitoring"
+      }
+    },
+    "/api/v1/analytics/live/overview": {
+      "get": {
+        "tags": [
+          "Monitoring & Analytics / Analytics"
+        ],
+        "summary": "Latest readings for authorized meters",
+        "description": "Returns the latest reading or an explicit no-data entry for each requested meter. Requires VIEW_CONSUMPTION on every meter. Not cached.",
+        "parameters": [
+          {
+            "name": "meterIds",
+            "in": "query",
+            "description": "Meter identifiers (max 100)",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "includeRecentFlow",
+            "in": "query",
+            "description": "Include up to eight flow samples from the last minute",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest reading per meter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/monitoring_LiveReadingDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid meterIds"
+          },
+          "401": {
+            "description": "Missing or invalid IAM token"
+          },
+          "403": {
+            "description": "No current grant on one of the meters"
           },
           "429": {
             "description": "Gateway request limit exceeded.",
@@ -13100,6 +13206,67 @@
           "version"
         ]
       },
+      "installation_InstallationQueueItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pointId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PROVISIONAL",
+              "PENDING",
+              "ASSIGNED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "propertyName": {
+            "type": "string"
+          },
+          "pointName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
       "installation_DeviceView": {
         "type": "object",
         "properties": {
@@ -13436,6 +13603,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "resolvedAt": {
             "type": "string",
             "format": "date-time"
@@ -13570,7 +13741,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "objectReference": {
+          "originalFilename": {
             "type": "string"
           },
           "uploadedByAccountId": {
@@ -14350,6 +14521,43 @@
             "items": {
               "$ref": "#/components/schemas/monitoring_MeterConsumptionDto"
             }
+          },
+          "dailyConsumption": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/monitoring_DailyConsumptionDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitoring_DailyConsumptionDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "volumeM3": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitoring_FlowSampleDto": {
+        "type": "object",
+        "properties": {
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "flowM3PerHour": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -14399,6 +14607,28 @@
               "null",
               "string"
             ]
+          },
+          "flowM3PerHour": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "deviceConnected": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "recentFlow": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/monitoring_FlowSampleDto"
+            }
           }
         },
         "additionalProperties": false

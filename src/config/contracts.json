@@ -229,6 +229,12 @@
   },
   {
     "method": "POST",
+    "path": "/api/v1/installations/{id}/corrective-review",
+    "service": "installation",
+    "public": false
+  },
+  {
+    "method": "POST",
     "path": "/api/v1/installations/{id}/complete",
     "service": "installation",
     "public": false
@@ -244,6 +250,24 @@
     "path": "/api/v1/installations/{id}/assign",
     "service": "installation",
     "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/installations/verified",
+    "service": "installation",
+    "public": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/installations/email-verifications",
+    "service": "installation",
+    "public": true
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/installations/email-verifications/confirm",
+    "service": "installation",
+    "public": true
   },
   {
     "method": "GET",
@@ -324,30 +348,6 @@
     "public": false
   },
   {
-    "method": "POST",
-    "path": "/api/v1/installations/verified",
-    "service": "installation",
-    "public": true
-  },
-  {
-    "method": "POST",
-    "path": "/api/v1/installations/email-verifications",
-    "service": "installation",
-    "public": true
-  },
-  {
-    "method": "POST",
-    "path": "/api/v1/installations/email-verifications/confirm",
-    "service": "installation",
-    "public": true
-  },
-  {
-    "method": "POST",
-    "path": "/api/v1/installations/{id}/corrective-review",
-    "service": "installation",
-    "public": false
-  },
-  {
     "method": "GET",
     "path": "/api/v1/support/technicians/{technicianId}",
     "service": "support",
@@ -404,6 +404,12 @@
   {
     "method": "POST",
     "path": "/api/v1/support/tickets/{ticketId}/visits",
+    "service": "support",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review",
     "service": "support",
     "public": false
   },
@@ -488,12 +494,6 @@
   {
     "method": "GET",
     "path": "/api/v1/support/tickets/{ticketId}/photos/{photoId}/download",
-    "service": "support",
-    "public": false
-  },
-  {
-    "method": "POST",
-    "path": "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review",
     "service": "support",
     "public": false
   },
@@ -698,6 +698,12 @@
   {
     "method": "GET",
     "path": "/api/v1/analytics/live",
+    "service": "monitoring",
+    "public": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/analytics/live/overview",
     "service": "monitoring",
     "public": false
   },

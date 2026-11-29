@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { readFileSync } from 'node:fs';
 import jwt from 'jsonwebtoken';
 import { createClient } from 'redis';
 import { createApp } from '../src/app.js';
@@ -93,7 +94,12 @@ test('two Gateway replicas share credential and general limits in Redis', {
 test('every public service operation has an exact route and reaches the owning proxy', async (t) => {
   const { url, seen } = await setup(t);
   assert.equal(new Set(CONTRACTS.map(({ method, path }) => `${method} ${path}`)).size, CONTRACTS.length);
-  assert.equal(CONTRACTS.length, 119);
+  const openapi = JSON.parse(readFileSync(new URL('../docs/openapi.json', import.meta.url), 'utf8'));
+  const documented = Object.entries(openapi.paths).flatMap(([path, operations]) =>
+    Object.entries(operations).filter(([, operation]) => operation['x-upstream-service'])
+      .map(([method, operation]) => [method.toUpperCase(), path, operation['x-upstream-service']].join(' ')));
+  assert.deepEqual(CONTRACTS.map(({ method, path, service }) => [method, path, service].join(' ')).sort(),
+    documented.sort());
   assert.ok(CONTRACTS.filter((contract) => ['alerting', 'monitoring'].includes(contract.service))
     .every((contract) => !contract.public));
   for (const contract of CONTRACTS) {
