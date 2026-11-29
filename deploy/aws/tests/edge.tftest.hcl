@@ -43,4 +43,15 @@ run "edge_ingress" {
     condition     = aws_lb_listener.mqtt.protocol == "TCP" && aws_lb_listener.mqtt.port == 8883
     error_message = "The MQTT listener must pass TLS through to EMQX."
   }
+  assert {
+    condition = (
+      try(local.gateway_environment.PROVIDER_RECEIPTS_ORIGIN, null) ==
+      (var.provider_receipts_enabled ? "https://${var.api_hostname}" : null)
+      && length(setintersection(toset(local.gateway_secret_keys), toset([
+        "RESEND_WEBHOOK_SECRET", "TWILIO_RECEIPTS_AUTH_TOKEN",
+        "INFOBIP_RECEIPTS_USER", "INFOBIP_RECEIPTS_PASSWORD"
+      ]))) == (var.provider_receipts_enabled ? 4 : 0)
+    )
+    error_message = "Receipt callbacks require the public HTTPS origin and all four provider credential keys only when enabled."
+  }
 }

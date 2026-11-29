@@ -92,8 +92,16 @@ resource "aws_iam_role_policy" "edge_tls" {
 
 locals {
   images = { gateway = var.gateway_image, spa = var.spa_image }
+  gateway_secret_keys = concat(
+    ["JWT_SECRET", "INTERNAL_SERVICE_TOKEN", "SMARTGN_ADMIN_PASSWORD"],
+    var.provider_receipts_enabled ? [
+      "RESEND_WEBHOOK_SECRET", "TWILIO_RECEIPTS_AUTH_TOKEN",
+      "INFOBIP_RECEIPTS_USER", "INFOBIP_RECEIPTS_PASSWORD"
+    ] : []
+  )
   gateway_environment = merge(
     { for key, dependency in var.gateway_dependencies : key => dependency.url },
+    var.provider_receipts_enabled ? { PROVIDER_RECEIPTS_ORIGIN = "https://${var.api_hostname}" } : {},
     {
       API_PORT                = "8000"
       NODE_ENV                = "production"
@@ -137,7 +145,7 @@ resource "aws_ecs_task_definition" "edge" {
     essential   = true
     environment = [for key, value in local.container_environment[each.key] : { name = key, value = value }]
     secrets = each.key == "gateway" ? [
-      for key in ["JWT_SECRET", "INTERNAL_SERVICE_TOKEN", "SMARTGN_ADMIN_PASSWORD"] :
+      for key in local.gateway_secret_keys :
       { name = key, valueFrom = "${var.gateway_secret_arn}:${key}::" }
     ] : []
     logConfiguration = {

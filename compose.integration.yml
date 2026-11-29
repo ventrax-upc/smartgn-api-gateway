@@ -198,7 +198,7 @@ services:
   support:
     build: ../smartgn-support-maintenance
     healthcheck:
-      start_period: 150s
+      start_period: 210s
     ports: ['127.0.0.1:8082:8082']
     mem_limit: 448m
     environment:

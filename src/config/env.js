@@ -8,6 +8,36 @@ const integer = (env, key, fallback, max = 2147483647) => {
   return Number(raw);
 };
 
+function providerReceiptConfig(env) {
+  const resendSecret = env.RESEND_WEBHOOK_SECRET || '';
+  const twilioToken = env.TWILIO_RECEIPTS_AUTH_TOKEN || '';
+  const user = env.INFOBIP_RECEIPTS_USER || '';
+  const password = env.INFOBIP_RECEIPTS_PASSWORD || '';
+  let origin;
+  if (resendSecret && !/^whsec_[A-Za-z0-9+/]{22,}=*$/.test(resendSecret)) {
+    throw new Error('RESEND_WEBHOOK_SECRET must be a Resend webhook signing key');
+  }
+  if (twilioToken) {
+    try {
+      const url = new URL(env.PROVIDER_RECEIPTS_ORIGIN);
+      if (url.protocol !== 'https:' || url.username || url.password ||
+          url.pathname !== '/' || url.search || url.hash) throw new Error();
+      origin = url.origin;
+    } catch {
+      throw new Error('PROVIDER_RECEIPTS_ORIGIN must be the public HTTPS Gateway origin');
+    }
+  }
+  if ((user || password) && (!/^[A-Za-z0-9_-]+$/.test(user) || Buffer.byteLength(password) < 32)) {
+    throw new Error('Infobip receipt authentication requires a username and a password of at least 32 bytes');
+  }
+  return {
+    origin,
+    resendSecret,
+    twilioToken,
+    infobipAuthorization: user ? `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` : '',
+  };
+}
+
 export function loadConfig(env = process.env) {
   if (!env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32 ||
       /^(change-me|replace-)/i.test(env.JWT_SECRET)) {
@@ -54,6 +84,7 @@ export function loadConfig(env = process.env) {
       signInMax: integer(env, 'RATE_LIMIT_SIGN_IN_MAX', 10),
     },
     proxyTimeoutMs: integer(env, 'PROXY_TIMEOUT_MS', 10000),
+    providerReceipts: providerReceiptConfig(env),
     jwt: {
       secret: env.JWT_SECRET,
       issuer: env.JWT_ISSUER || 'smartgn-iam-service',

@@ -24,6 +24,12 @@ variable "web_certificate_arn" {
   type        = string
 }
 
+variable "provider_receipts_enabled" {
+  description = "Enable authenticated Resend, Twilio and Infobip callbacks on the Gateway."
+  type        = bool
+  default     = false
+}
+
 variable "api_hostname" {
   type = string
 }
@@ -82,7 +88,7 @@ variable "edge_tls_secret_kms_key_arn" {
 }
 
 variable "gateway_secret_arn" {
-  description = "Same-account Secrets Manager JSON secret containing JWT_SECRET, INTERNAL_SERVICE_TOKEN and SMARTGN_ADMIN_PASSWORD."
+  description = "Same-account Secrets Manager JSON secret containing Gateway application secrets and provider receipt credentials when enabled."
   type        = string
 }
 
