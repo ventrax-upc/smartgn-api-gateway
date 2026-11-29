@@ -137,7 +137,10 @@ def verify_swagger_ui(service, base, spec):
     index = get(base + ui + "/index.html").decode()
     assert "SmartGN" in index and "smartgn.css" in index, f"Missing SmartGN theme in {service}"
     theme = (WORKSPACE / "smartgn-api-gateway/src/swagger/smartgn.css").read_bytes()
-    assert get(base + ui + "/smartgn.css") == theme, f"Swagger theme drift in {service}"
+    served_theme = get(base + ui + "/smartgn.css")
+    assert served_theme.replace(b"\r\n", b"\n") == theme.replace(b"\r\n", b"\n"), (
+        f"Swagger theme drift in {service}"
+    )
     assert get(base + ui + "/swagger-ui-bundle.js"), f"Missing Swagger bundle in {service}"
     assert spec.get("openapi", "").startswith("3.1."), f"OpenAPI 3.1 is required for {service}"
     assert spec["info"]["title"] and spec["info"]["description"], f"Missing API overview in {service}"

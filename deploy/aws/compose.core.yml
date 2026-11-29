@@ -42,6 +42,9 @@ services:
       <<: *private-config
       BOOTSTRAP_SUPERADMIN_EMAIL: "${BOOTSTRAP_SUPERADMIN_EMAIL:?Set the operator address}"
       IAM_EMAIL_MODE: resend
+      SMARTGN_CHECKOUT_RECEIPT_REQUIRED: "true"
+      ACTIVATION_LINK_BASE_URL: "${SMARTGN_PUBLIC_ORIGIN:?Set the SPA HTTPS origin}/activate-password"
+      PASSWORD_RESET_LINK_BASE_URL: "${SMARTGN_PUBLIC_ORIGIN:?Set the SPA HTTPS origin}/reset-password"
       NOTIFICATION_DELIVERY_URL: ""
       IDENTITY_EVENT_SINK_URL: ""
   installation:
@@ -74,9 +77,24 @@ services:
       NIUBIZ_SANDBOX_MERCHANT: "${NIUBIZ_SANDBOX_MERCHANT:?Set the sandbox merchant}"
       NIUBIZ_SANDBOX_USER: "${NIUBIZ_SANDBOX_USER:?Set the sandbox user}"
       NIUBIZ_SANDBOX_PASSWORD: "${NIUBIZ_SANDBOX_PASSWORD:?Set the sandbox password}"
-      SUNAT_MODE: disabled
+      SUNAT_MODE: beta
+      SUNAT_ENDPOINT: https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService
+      SUNAT_USER: ""
+      SUNAT_PASSWORD: ""
+      FISCAL_RUC: "${FISCAL_RUC:?Set the authorized test issuer RUC}"
+      FISCAL_NAME: "${FISCAL_NAME:?Set the test issuer legal name}"
+      FISCAL_ADDRESS: "${FISCAL_ADDRESS:?Set the test issuer fiscal address}"
+      FISCAL_UBIGEO: "${FISCAL_UBIGEO:?Set the test issuer six-digit UBIGEO}"
+      TAX_KEYSTORE_PATH: /run/secrets/sunat-beta.p12
+      TAX_KEY_PASSWORD: "${SUNAT_BETA_KEYSTORE_PASSWORD:?Set the Beta PKCS12 password}"
       MQTT_URL: "ssl://${SMARTGN_MQTT_HOSTNAME}:8883"
-    volumes: !reset []
+    volumes: !override
+      - type: bind
+        source: ./deploy/aws/runtime/sunat-beta.p12
+        target: /run/secrets/sunat-beta.p12
+        read_only: true
+        bind:
+          create_host_path: false
   alerting:
     <<: *restart
     build: !reset null
@@ -88,6 +106,7 @@ services:
       TWILIO_ACCOUNT_SID: "${TWILIO_ACCOUNT_SID:-}"
       TWILIO_AUTH_TOKEN: "${TWILIO_AUTH_TOKEN:-}"
       TWILIO_FROM: "${TWILIO_FROM:-}"
+      PROVIDER_RECEIPTS_ORIGIN: "${PROVIDER_RECEIPTS_ORIGIN:-}"
       INFOBIP_BASE_URL: "${INFOBIP_BASE_URL:-https://api.infobip.com}"
       INFOBIP_API_KEY: "${INFOBIP_API_KEY:-}"
       INFOBIP_WHATSAPP_FROM: "${INFOBIP_WHATSAPP_FROM:-}"
@@ -146,7 +165,7 @@ services:
       - ./deploy/aws/runtime/mqtt:/run/smartgn-mqtt:ro
   private-proxy:
     <<: *restart
-    image: nginx:stable-alpine-slim
+    image: "${SMARTGN_ECR_REGISTRY}/smartgn-edge-tls:${SMARTGN_IMAGE_TAG}"
     ports:
       - "${SMARTGN_CORE_BIND:?Set the core host private IPv4 address}:8080:8080"
       - "${SMARTGN_CORE_BIND}:8081:8081"

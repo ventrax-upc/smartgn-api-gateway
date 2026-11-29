@@ -40,7 +40,7 @@ try {
             $override += $isolatedEnvironment[$service] | ForEach-Object { "      $_" }
         }
         if ($javaServices -contains $service) {
-            $override += '    healthcheck:', '      start_period: 120s'
+            $override += '    healthcheck:', '      start_period: 210s'
         }
     }
     $override += '  verify:', '    volumes:', "      - './${directory}:/state'"

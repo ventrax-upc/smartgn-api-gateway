@@ -172,7 +172,13 @@ def setup_meter(records, state, admin, owner, installation, device_serial="SMART
         }, admin, expected=(202,)))
     if current()["status"] == "COMPLETED":
         return point
-    credentials = state[meter["alias"]]
+    credentials = state.get(meter["alias"])
+    if credentials is None:
+        raise RuntimeError(
+            "Demo device exists but its one-time MQTT credential checkpoint is missing. "
+            "Restore the matching local seed-state.json or run scripts/verify-clean.ps1 "
+            "to validate on isolated volumes."
+        )
     active = eventually(lambda: (item if (item := device()) and item["status"] == "ACTIVE" else None),
                         "device provisioning")
     client = Mqtt5("emqx", 1883, credentials["mqttUsername"], credentials["oneTimeCredential"])
@@ -273,7 +279,13 @@ def ensure_alert_notification(records, state, admin, owner, preference, contact)
         call("GET", "/api/v1/devices?limit=100", headers=admin)
         if row["device"]["id"] == device_id and row["device"]["status"] == "ACTIVE"), None),
         "active demo device for notification probe")
-    credentials = state[meter["alias"]]
+    credentials = state.get(meter["alias"])
+    if credentials is None:
+        raise RuntimeError(
+            "Demo device exists but its one-time MQTT credential checkpoint is missing. "
+            "Restore the matching local seed-state.json or run scripts/verify-clean.ps1 "
+            "to validate on isolated volumes."
+        )
     payload = {
         "schemaVersion": 1,
         "deviceId": device_id,

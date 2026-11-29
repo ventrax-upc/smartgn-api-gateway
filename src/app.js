@@ -10,6 +10,7 @@ import { sendError, notFoundHandler, errorHandler } from './middlewares/http-err
 import { createProxies } from './routes/proxies.js';
 import { findContract } from './routes/contracts.js';
 import { readiness } from './routes/readiness.js';
+import { mountProviderReceipts } from './routes/provider-receipts.js';
 
 export function createApp(config, redis) {
   const app = express();
@@ -43,6 +44,7 @@ export function createApp(config, redis) {
   app.use(general);
   app.get('/health', (_req, res) => res.json({ status: 'UP', service: 'api-gateway' }));
   app.get('/ready', (req, res) => readiness(config, req, res, redis));
+  mountProviderReceipts(app, config);
   const api = JSON.parse(readFileSync(new URL('../docs/openapi.json', import.meta.url)));
   app.get('/v3/api-docs', (_req, res) => res.json(api));
   app.get('/swagger-ui.html', (_req, res) => res.redirect('/swagger-ui/index.html'));

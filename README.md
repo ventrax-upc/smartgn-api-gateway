@@ -77,6 +77,8 @@ private services, publish the 12 application images, and configure the
 ALB, Nginx SPA, Gateway replicas, shared rate limiter and MQTT ingress.
 The guide includes the infrastructure inputs, rollout and rollback steps,
 and the provider checks required before exposing the environment.
+Use the [provider receipts guide](docs/provider-receipts.md) to configure
+authenticated delivery reports from Resend, Twilio and Infobip.
 
 ## Verification
 

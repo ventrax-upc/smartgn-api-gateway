@@ -10,6 +10,8 @@ landing_origin      = "https://landing.smartgn.example"
 web_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/11111111-2222-3333-4444-555555555555"
 alarm_topic_arn     = "arn:aws:sns:us-east-1:123456789012:smartgn-alarms"
 
+provider_receipts_enabled = false
+
 gateway_image          = "123456789012.dkr.ecr.us-east-1.amazonaws.com/smartgn-api-gateway@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 spa_image              = "123456789012.dkr.ecr.us-east-1.amazonaws.com/smartgn-frontend@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 gateway_secret_arn     = "arn:aws:secretsmanager:us-east-1:123456789012:secret:smartgn-gateway-AbCdEf"
