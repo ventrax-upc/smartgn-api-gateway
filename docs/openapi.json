@@ -2523,6 +2523,99 @@
       }
     },
     "/api/v1/installations/{id}/target": {
+      "get": {
+        "tags": [
+          "Installation & Device Management / Installation requests"
+        ],
+        "summary": "List the active supply points eligible for a paid pending request",
+        "description": "Requires a current SUPERADMIN session. Results are scoped to the request customer and contain only active properties and supply points.",
+        "operationId": "installation_targetOptions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/installation_TargetOption"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, revoked or invalid IAM session."
+          },
+          "403": {
+            "description": "The current account does not have the required role, ownership or meter/function permission."
+          },
+          "404": {
+            "description": "Installation not found."
+          },
+          "409": {
+            "description": "A paid pending installation with a customer account is required."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "installation"
+      },
       "put": {
         "tags": [
           "Installation & Device Management / Installation requests"
@@ -8326,6 +8419,555 @@
         "x-upstream-service": "payments"
       }
     },
+    "/api/v1/subscriptions/pro/sandbox": {
+      "get": {
+        "tags": [
+          "Payments & Billing / Subscriptions"
+        ],
+        "summary": "Get the Niubiz Sandbox availability",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_sandboxCapability",
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      },
+      "post": {
+        "tags": [
+          "Payments & Billing / Subscriptions"
+        ],
+        "summary": "Create or resume the pending Sandbox Pro order",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_startProSandbox",
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
+    "/api/v1/subscriptions/pro/sandbox/{id}": {
+      "get": {
+        "tags": [
+          "Payments & Billing / Subscriptions"
+        ],
+        "summary": "Check the current status of an owned Sandbox Pro order",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_proSandboxStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
+    "/api/v1/subscriptions/pro/sandbox/{id}/session": {
+      "post": {
+        "tags": [
+          "Payments & Billing / Subscriptions"
+        ],
+        "summary": "Create the hosted payment session for an owned Sandbox Pro order",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_proSandboxSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
+    "/api/v1/subscriptions/pro/sandbox/{id}/authorize": {
+      "post": {
+        "tags": [
+          "Payments & Billing / Subscriptions"
+        ],
+        "summary": "Authorize an owned Sandbox Pro order with a one-time token",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_proSandboxAuthorize",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transactionToken": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{16,200}$"
+                  }
+                },
+                "required": [
+                  "transactionToken"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
+    "/api/v1/payment-methods/sandbox/session": {
+      "post": {
+        "tags": [
+          "Payments & Billing / Payment methods"
+        ],
+        "summary": "Start a Niubiz Sandbox card registration without authorizing a payment",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_cardSandboxSession",
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
+    "/api/v1/payment-methods/sandbox/{id}/register": {
+      "post": {
+        "tags": [
+          "Payments & Billing / Payment methods"
+        ],
+        "summary": "Verify and register a tokenized Sandbox card",
+        "description": "Authenticated through IAM. Available in the Sandbox profile when Niubiz is enabled.",
+        "operationId": "payments_registerSandboxCard",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "transactionToken": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{16,200}$"
+                  }
+                },
+                "required": [
+                  "transactionToken"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid IAM session."
+          },
+          "403": {
+            "description": "The operation requires the principal account."
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Niubiz Sandbox or the provider operation is unavailable."
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
     "/api/v1/subscriptions/pro": {
       "post": {
         "tags": [
@@ -12602,6 +13244,31 @@
           }
         }
       },
+      "installation_TargetOption": {
+        "type": "object",
+        "properties": {
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyName": {
+            "type": "string"
+          },
+          "propertyAddress": {
+            "type": "string"
+          },
+          "supplyPointId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationName": {
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          }
+        }
+      },
       "installation_Target": {
         "type": "object",
         "properties": {
@@ -13321,6 +13988,11 @@
       "support_UpdateTechnicianRequest": {
         "type": "object",
         "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
           "accreditationCode": {
             "type": "string"
           },
