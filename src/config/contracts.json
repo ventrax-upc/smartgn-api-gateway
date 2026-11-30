@@ -504,6 +504,18 @@
     "public": false
   },
   {
+    "method": "POST",
+    "path": "/api/v1/payment-methods/sandbox/simulated",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/subscriptions/pro/sandbox/simulated",
+    "service": "payments",
+    "public": false
+  },
+  {
     "method": "PUT",
     "path": "/api/v1/payment-methods/{id}/default",
     "service": "payments",

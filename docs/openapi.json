@@ -8340,6 +8340,169 @@
         "x-upstream-service": "support"
       }
     },
+    "/api/v1/payment-methods/sandbox/simulated": {
+      "post": {
+        "tags": [
+          "Payments & Billing / Payment methods"
+        ],
+        "summary": "Save a simulated card reference",
+        "description": "Authenticated principal. Available only for the configured Sandbox demo.",
+        "operationId": "payments_saveSimulatedCard",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lastFour": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}$"
+                  },
+                  "approvedFixture": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "lastFour"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Simulated result"
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
+    "/api/v1/subscriptions/pro/sandbox/simulated": {
+      "post": {
+        "tags": [
+          "Payments & Billing / Subscriptions"
+        ],
+        "summary": "Complete a simulated first Pro payment",
+        "description": "Authenticated principal. Available only for the configured Sandbox demo.",
+        "operationId": "payments_paySimulatedPro",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "paymentMethodId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "paymentMethodId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Simulated result"
+          },
+          "429": {
+            "description": "Gateway request limit exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream connection failed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Upstream unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Upstream deadline exceeded.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-upstream-service": "payments"
+      }
+    },
     "/api/v1/payment-methods/{id}/default": {
       "put": {
         "tags": [
