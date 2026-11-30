@@ -162,6 +162,12 @@
     "public": false
   },
   {
+    "method": "GET",
+    "path": "/api/v1/installations/{id}/target",
+    "service": "installation",
+    "public": false
+  },
+  {
     "method": "PUT",
     "path": "/api/v1/installations/{id}/target",
     "service": "installation",
@@ -500,6 +506,48 @@
   {
     "method": "PUT",
     "path": "/api/v1/payment-methods/{id}/default",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/subscriptions/pro/sandbox",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/subscriptions/pro/sandbox",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/subscriptions/pro/sandbox/{id}",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/subscriptions/pro/sandbox/{id}/session",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/subscriptions/pro/sandbox/{id}/authorize",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payment-methods/sandbox/session",
+    "service": "payments",
+    "public": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payment-methods/sandbox/{id}/register",
     "service": "payments",
     "public": false
   },
